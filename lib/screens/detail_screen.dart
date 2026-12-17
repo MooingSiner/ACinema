@@ -128,6 +128,8 @@ class _DetailScreenState extends State<DetailScreen> {
     return AnimatedBuilder(
       animation: widget.appState,
       builder: (context, _) {
+        final narrow = MediaQuery.sizeOf(context).width < 600;
+        final hPad = narrow ? 16.0 : 32.0;
         final item = _item;
         final inMyList = widget.appState.isInMyList(item.id);
         final progress = widget.appState.progressFor(item.id);
@@ -201,8 +203,8 @@ class _DetailScreenState extends State<DetailScreen> {
                         ),
                       ),
                       Positioned(
-                        left: 32,
-                        right: 32,
+                        left: hPad,
+                        right: hPad,
                         bottom: 24,
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 740),
@@ -210,25 +212,23 @@ class _DetailScreenState extends State<DetailScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Row(
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 6,
+                                crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
                                   _MetaPill(
                                     item.sourceLabel.toUpperCase(),
                                     color: palette.primary,
                                     textColor: Colors.white,
                                   ),
-                                  const SizedBox(width: 8),
-                                  const _MetaPill(
-                                    '',
-                                    overrideLabel: null,
-                                  ).copyWithLabel(
+                                  _MetaPill(
                                     item.maturityRating,
-                                    color: Color(0x44FFFFFF),
+                                    color: const Color(0x44FFFFFF),
                                     textColor: Colors.white,
                                   ),
-                                  const SizedBox(width: 10),
                                   Text(
-                                    '${item.year}  ·  ${item.durationLabel}  ·  ★ ${item.rating.toStringAsFixed(1)}',
+                                    '${item.year} · ${item.durationLabel} · ★ ${item.rating.toStringAsFixed(1)}',
                                     style: const TextStyle(
                                       color: Color(0xFFD6D7EA),
                                       fontWeight: FontWeight.w600,
@@ -239,9 +239,9 @@ class _DetailScreenState extends State<DetailScreen> {
                               const SizedBox(height: 12),
                               Text(
                                 item.title,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: Colors.white,
-                                  fontSize: 38,
+                                  fontSize: narrow ? 27 : 38,
                                   fontWeight: FontWeight.w900,
                                   height: 1.06,
                                   letterSpacing: -0.6,
@@ -316,7 +316,7 @@ class _DetailScreenState extends State<DetailScreen> {
               // Genre tags
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(32, 8, 32, 20),
+                  padding: EdgeInsets.fromLTRB(hPad, 8, hPad, 20),
                   child: Wrap(
                     spacing: 8,
                     runSpacing: 8,
@@ -333,7 +333,7 @@ class _DetailScreenState extends State<DetailScreen> {
                   _loadingEpisodes)
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(32, 4, 32, 20),
+                    padding: EdgeInsets.fromLTRB(hPad, 4, hPad, 20),
                     child: Row(
                       children: [
                         const SizedBox(
@@ -358,7 +358,7 @@ class _DetailScreenState extends State<DetailScreen> {
               if (item.isSeries && item.episodes.isNotEmpty) ...[
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(32, 4, 32, 14),
+                    padding: EdgeInsets.fromLTRB(hPad, 4, hPad, 14),
                     child: Row(
                       children: [
                         const Text(
@@ -405,7 +405,7 @@ class _DetailScreenState extends State<DetailScreen> {
                   ),
                 ),
                 SliverPadding(
-                  padding: const EdgeInsets.symmetric(horizontal: 32),
+                  padding: EdgeInsets.symmetric(horizontal: hPad),
                   sliver: SliverList.separated(
                     itemCount: item.episodesForSeason(_selectedSeason).length,
                     separatorBuilder: (_, _) => const SizedBox(height: 12),
@@ -427,8 +427,8 @@ class _DetailScreenState extends State<DetailScreen> {
                           child: Row(
                             children: [
                               SizedBox(
-                                width: 170,
-                                height: 96,
+                                width: narrow ? 120 : 170,
+                                height: narrow ? 68 : 96,
                                 child: ClipRRect(
                                   borderRadius: BorderRadius.circular(8),
                                   child: Stack(
@@ -535,9 +535,9 @@ class _DetailScreenState extends State<DetailScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Padding(
-                        padding: EdgeInsets.fromLTRB(32, 4, 32, 14),
-                        child: Text(
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(hPad, 4, hPad, 14),
+                        child: const Text(
                           'More Like This',
                           style: TextStyle(
                             fontSize: 20,
@@ -547,7 +547,7 @@ class _DetailScreenState extends State<DetailScreen> {
                       ),
                       if (related == null)
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(32, 12, 32, 12),
+                          padding: EdgeInsets.fromLTRB(hPad, 12, hPad, 12),
                           child: Row(
                             children: [
                               const SizedBox(
@@ -570,7 +570,7 @@ class _DetailScreenState extends State<DetailScreen> {
                         SizedBox(
                           height: 312,
                           child: ListView.separated(
-                            padding: const EdgeInsets.symmetric(horizontal: 32),
+                            padding: EdgeInsets.symmetric(horizontal: hPad),
                             scrollDirection: Axis.horizontal,
                             itemCount: related.length,
                             separatorBuilder: (_, _) => const SizedBox(width: 16),
@@ -606,29 +606,11 @@ class _DetailScreenState extends State<DetailScreen> {
 }
 
 class _MetaPill extends StatelessWidget {
-  const _MetaPill(
-    this.label, {
-    this.color,
-    this.textColor,
-    this.overrideLabel,
-  });
+  const _MetaPill(this.label, {this.color, this.textColor});
 
   final String label;
   final Color? color;
   final Color? textColor;
-  final String? overrideLabel;
-
-  _MetaPill copyWithLabel(
-    String nextLabel, {
-    Color? color,
-    Color? textColor,
-  }) {
-    return _MetaPill(
-      nextLabel,
-      color: color ?? this.color,
-      textColor: textColor ?? this.textColor,
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -640,7 +622,7 @@ class _MetaPill extends StatelessWidget {
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
-        overrideLabel ?? label,
+        label,
         style: TextStyle(
           color: textColor ?? palette.badgeText,
           fontSize: 11,

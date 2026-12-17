@@ -86,7 +86,27 @@ class _HomeShellScreenState extends State<HomeShellScreen> {
     final isDark = widget.appState.isDarkMode;
     final isLargeText = widget.appState.largeTextMode;
 
-    final body = _buildTabBody();
+    final body = AnimatedSwitcher(
+      duration: const Duration(milliseconds: 220),
+      switchInCurve: Curves.easeOutCubic,
+      switchOutCurve: Curves.easeInCubic,
+      transitionBuilder: (child, animation) {
+        return FadeTransition(
+          opacity: animation,
+          child: SlideTransition(
+            position: Tween<Offset>(
+              begin: const Offset(0, 0.02),
+              end: Offset.zero,
+            ).animate(animation),
+            child: child,
+          ),
+        );
+      },
+      child: KeyedSubtree(
+        key: ValueKey<_NavTab>(_activeTab),
+        child: _buildTabBody(),
+      ),
+    );
 
     if (!isWideTv) {
       return Scaffold(
@@ -804,16 +824,21 @@ class _CatalogGridSectionState extends State<_CatalogGridSection> {
       sort: _sort,
     );
 
+    final narrow = MediaQuery.sizeOf(context).width < 600;
+    final hPad = narrow ? 16.0 : 24.0;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
+      padding: EdgeInsets.fromLTRB(hPad, narrow ? 14 : 24, hPad, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             widget.title,
-            style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800),
+            style: TextStyle(
+              fontSize: narrow ? 24 : 28,
+              fontWeight: FontWeight.w800,
+            ),
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: narrow ? 10 : 14),
           if (items.isEmpty)
             Expanded(
               child: widget.appState.isLoadingVidsrc && widget.title != 'My List'
@@ -904,7 +929,9 @@ class _BottomNavItem extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         focusScale: 1.04,
         focusBorderWidth: 2,
-        child: Container(
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOut,
           padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 2),
           decoration: BoxDecoration(
             color: selected
@@ -962,7 +989,9 @@ class _RailItem extends StatelessWidget {
         borderRadius: BorderRadius.circular(11),
         focusScale: 1.02,
         focusBorderWidth: 2.5,
-        child: Container(
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOut,
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           decoration: BoxDecoration(
             color: selected

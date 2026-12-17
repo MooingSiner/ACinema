@@ -30,18 +30,38 @@ class MediaArtwork extends StatelessWidget {
       return fallback;
     }
 
-    return Image.network(
-      imageUrl!,
-      fit: fit,
-      width: double.infinity,
-      height: double.infinity,
-      frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
-        if (wasSynchronouslyLoaded || frame != null) {
-          return child;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final dpr = MediaQuery.maybeOf(context)?.devicePixelRatio ?? 1.0;
+        int? cacheWidth;
+        if (constraints.hasBoundedWidth && constraints.maxWidth > 0) {
+          cacheWidth = (constraints.maxWidth * dpr).round().clamp(64, 1600);
         }
-        return fallback;
+        return RepaintBoundary(
+          child: Image.network(
+            imageUrl!,
+            fit: fit,
+            width: double.infinity,
+            height: double.infinity,
+            cacheWidth: cacheWidth,
+            filterQuality: FilterQuality.medium,
+            frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+              if (wasSynchronouslyLoaded) return child;
+              return AnimatedSwitcher(
+                duration: const Duration(milliseconds: 220),
+                switchInCurve: Curves.easeOut,
+                child: frame != null
+                    ? KeyedSubtree(key: const ValueKey('art'), child: child)
+                    : KeyedSubtree(
+                        key: const ValueKey('fallback'),
+                        child: fallback,
+                      ),
+              );
+            },
+            errorBuilder: (context, error, stackTrace) => fallback,
+          ),
+        );
       },
-      errorBuilder: (context, error, stackTrace) => fallback,
     );
   }
 }

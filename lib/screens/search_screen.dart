@@ -67,6 +67,7 @@ class _SearchViewState extends State<SearchView> {
   @override
   Widget build(BuildContext context) {
     final palette = context.acinemaColors;
+    final narrow = MediaQuery.sizeOf(context).width < 600;
     final genres = widget.appState.genreRows.keys
         .where((g) => !ignoredFilterLabels.contains(g))
         .toList()
@@ -95,15 +96,23 @@ class _SearchViewState extends State<SearchView> {
     );
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(28, 24, 28, 16),
+      padding: EdgeInsets.fromLTRB(
+        narrow ? 16 : 28,
+        narrow ? 14 : 24,
+        narrow ? 16 : 28,
+        narrow ? 8 : 16,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Find Movies & Shows',
-            style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800),
+            style: TextStyle(
+              fontSize: narrow ? 24 : 30,
+              fontWeight: FontWeight.w800,
+            ),
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: narrow ? 10 : 14),
           Row(
             children: [
               Expanded(
@@ -111,7 +120,7 @@ class _SearchViewState extends State<SearchView> {
                   controller: _controller,
                   onChanged: _onQueryChanged,
                   decoration: InputDecoration(
-                    hintText: 'Type a movie or show name...',
+                    hintText: 'Search movies, shows, or people...',
                     prefixIcon: const Icon(Icons.search_rounded),
                     suffixIcon: _controller.text.isNotEmpty
                         ? IconButton(
@@ -132,7 +141,7 @@ class _SearchViewState extends State<SearchView> {
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: narrow ? 10 : 14),
           FilterSortBar(
             filters: filters,
             selectedFilter: _selectedFilter,
@@ -140,7 +149,7 @@ class _SearchViewState extends State<SearchView> {
             sort: _sort,
             onSortChanged: (value) => setState(() => _sort = value),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: narrow ? 8 : 12),
           Expanded(
             child: results.isEmpty
                 ? (_isSearching

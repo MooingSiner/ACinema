@@ -96,8 +96,10 @@ class FilterSortBar extends StatelessWidget {
       onPressed: onPressed,
       borderRadius: BorderRadius.circular(22),
       focusScale: 1.04,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 7),
+              child: AnimatedContainer(
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 7),
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOut,
         decoration: BoxDecoration(
           color: active ? palette.primary : palette.surfaceElevated,
           borderRadius: BorderRadius.circular(22),
